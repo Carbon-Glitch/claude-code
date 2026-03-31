@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code 架构超深度硬核拆解：从星际航母到量子螺丝钉</title>
+    <!-- 引入 Tailwind CSS 以实现快速、现代排版 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;800&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; background-color: #f7f9fc; color: #1e293b; }
+        code { font-family: 'Fira Code', monospace; background: #e2e8f0; padding: 0.15rem 0.3rem; border-radius: 0.25rem; color: #b91c1c; font-size: 0.85em; }
+        pre code { background: transparent; padding: 0; color: #e2e8f0; font-size: 0.9em; }
+        pre { background: #1e293b; padding: 1.25rem; border-radius: 0.5rem; overflow-x: auto; margin-top: 0.75rem; margin-bottom: 0.75rem;}
+        
+        .glass-header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .analogy-box {
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            border-left: 5px solid #d97757;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .code-path {
+            display: inline-flex;
+            align-items: center;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .code-path::before {
+            content: '📄 ';
+            margin-right: 4px;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        .flow-number {
+            flex-shrink: 0;
+            width: 2.5rem;
+            height: 2.5rem;
+            background: #d97757;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 1.25rem;
+            box-shadow: 0 4px 10px rgba(217, 119, 87, 0.3);
+            border: 2px solid white;
+        }
+        .flow-content { flex-grow: 1; }
+
+        .timeline-container { position: relative; margin-left: 1.25rem; border-left: 2px dashed #cbd5e1; padding-left: 1.5rem; padding-bottom: 1rem; }
+        .timeline-item { position: relative; margin-bottom: 1.5rem; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -1.82rem; top: 0.25rem; width: 0.75rem; height: 0.75rem; background: #3b82f6; border-radius: 50%; border: 2px solid white;
+        }
+
+    </style>
+</head>
+<body class="antialiased pb-20">
+
+    <!-- Header -->
+    <header class="glass-header text-white pt-20 pb-16 px-6 text-center shadow-lg relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 20% 150%, #d97757 0%, transparent 50%), radial-gradient(circle at 80% -50%, #3b82f6 0%, transparent 50%);"></div>
+        <div class="max-w-4xl mx-auto relative z-10">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight leading-tight">Claude Code 架构超深度硬核拆解</h1>
+            <p class="text-xl text-slate-300 font-light">
+                颗粒度细化 300%：从星际航母（系统架构）到量子螺丝钉（源码实现），<br>用最生动、暴力的拆解带你看懂这座工业级 Agent 堡垒。
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 mt-12 space-y-16">
+
+        <!-- 1. 系统入口与构建魔法 -->
+        <section class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+            <div class="bg-slate-800 text-white py-4 px-6">
+                <h2 class="text-2xl font-bold flex items-center"><span class="mr-3">🛸</span> 第一环：登舰气闸舱与隐形门 (系统入口与构建)</h2>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="analogy-box p-5 rounded-lg mb-8">
+                    <h3 class="font-bold text-red-600 text-lg mb-2">💡 科幻比喻：星际航母的登舰通道</h3>
+                    <p class="text-slate-700">想象一艏满载武器和实验室的星际航母。普通的观光客（运行 <code>--version</code>）会被气闸舱（<code>cli.tsx</code>）直接在门口接待后送走，绝不允许深入腹地。只有带着高级授权的舰长，气闸舱才会缓慢开启主控室大门（<code>import('../main.js')</code>）。对于给平民体验的模型版本，军方的“空间折叠技术”直接把高机密舱室给强行抹除掉了，仿佛它们从来没有存在过。</p>
+                </div>
+
+                <div class="code-path">src/entrypoints/cli.tsx</div>
+                <h3 class="text-xl font-bold text-slate-800 mb-4">绝不浪费一滴冷凝水：渐进式加载 (Progressive Loading)</h3>
+                <p class="mb-4">CLI 启动速度是玄学。Claude Code 的 <code>cli.tsx</code> 使用了 <strong>Zero-Import 策略</strong>。在执行到具体的 command 分支之前，绝对没有任何庞大的 npm 包或业务逻辑被 <code>require()</code>。比如 <code>--dump-system-prompt</code> 这个命令，它只加载 <code>config</code> 和 <code>prompts</code> 依赖，直接绕过了整个 Agent 引擎，极速吐出文本。</p>
+
+                <h3 class="text-xl font-bold text-slate-800 mb-4 mt-8">量子消除术：Bun Bundle 的 DCE 魔法</h3>
+                <p class="mb-2">内部代码中充斥着这种守卫：</p>
+                <pre><code>if (feature('FORK_SUBAGENT')) { 
+  // 复杂的克隆人分身逻辑 
+}</code></pre>
+                <p class="mb-4 text-sm text-slate-600">这不是普通的 <code>process.env</code> 判断。这是 <code>bun:bundle</code> 在 AST（抽象语法树）级别的干预。如果在外部构建参数中 <code>FORK_SUBAGENT</code> 为 <code>false</code>，这段代码不是“不执行”，而是被编译器<strong>物理切除（Dead Code Elimination）</strong>，你的 node_modules 里连它的骨灰都找不到。</p>
+            </div>
+        </section>
+
+        <!-- 2. 核心大循环 -->
+        <section class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+            <div class="bg-slate-800 text-white py-4 px-6">
+                <h2 class="text-2xl font-bold flex items-center"><span class="mr-3">☢️</span> 第二环：核动力聚变反应堆 (核心 Query 循环)</h2>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="analogy-box p-5 rounded-lg mb-8">
+                    <h3 class="font-bold text-red-600 text-lg mb-2">💡 科幻比喻：永不停息的聚变引擎</h3>
+                    <p class="text-slate-700"><code>query()</code> 是一个贪婪的异步发电机（AsyncGenerator）。它的输入是一块铀矿石（User Prompt），引擎开始轰鸣 <code>while(true)</code>：先经过压缩冷凝器（Auto-Compact）检查压力，然后把高能粒子轰入 API（LLM 请求）；如果反应产生副产物（Tool Use），立刻送到底层加工车间（ToolExecutor）；出来的成品再作为燃料倒逼回反应堆。直到反应耗尽（无 Tool Use 输出），引擎才会减速休眠（<code>return</code>）。</p>
+                </div>
+
+                <div class="code-path">src/query.ts & src/QueryEngine.ts</div>
+                
+                <h3 class="text-xl font-bold text-slate-800 mb-4">超精细的 6 步状态机</h3>
+                <p class="mb-4"><code>query()</code> 不是直线执行的代码，内部维护了一个极度复杂的 <code>State</code> 对象，包含 <code>messages</code>, <code>turnCount</code>, <code>maxOutputTokensRecoveryCount</code> 等。每一次 <code>continue</code> 就是开启反应堆的下一个周期：</p>
+                
+                <div class="timeline-container mt-6">
+                    <div class="timeline-item">
+                        <strong class="text-blue-700">步骤 1：排版与冷却 (Compaction Check)</strong><br>
+                        <span class="text-sm text-slate-600">执行 <code>autoCompactIfNeeded()</code> 与 <code>microcompactMessages()</code>。如果 Tokens 爆表，这里会触发网络请求去重写历史（生成摘要）。</span>
+                    </div>
+                    <div class="timeline-item">
+                        <strong class="text-blue-700">步骤 2：点火 (Stream API Call)</strong><br>
+                        <span class="text-sm text-slate-600">调用 <code>queryModelWithStreaming</code> 发流。此时，控制权部分移交给大模型。</span>
+                    </div>
+                    <div class="timeline-item">
+                        <strong class="text-blue-700">步骤 3：截获反应堆废料 (Response Processing)</strong><br>
+                        <span class="text-sm text-slate-600">如果 LLM 返回文本，拼接文本。如果返回的是工具调用，将其喂给 <strong>流式/批处理 执行器</strong>。重点：即使工具全被调用完毕，循环也不会结束。</span>
+                    </div>
+                    <div class="timeline-item">
+                        <strong class="text-blue-700">步骤 4：安检与拦截 (Stop Hooks)</strong><br>
+                        <span class="text-sm text-slate-600">执行 <code>handleStopHooks</code>。大模型每说一轮话，系统都会跑去执行 Job 分类器、自动抽取记忆、检查大模型是否有越权举动。如果 Hook 抛出 <code>blockingError</code>，当前回合强制失败并且不进入休眠。</span>
+                    </div>
+                    <div class="timeline-item">
+                        <strong class="text-blue-700">步骤 5：挂载武器模块 (Injecting Attachments)</strong><br>
+                        <span class="text-sm text-slate-600">把系统刚读完的底层文件状态、内存缓存数据以 <code>Attachment</code> 的形式静默塞入下一轮的 Context 中。</span>
+                    </div>
+                    <div class="timeline-item">
+                        <strong class="text-blue-700">步骤 6：引擎休眠判定 (Termination Conditions)</strong><br>
+                        <span class="text-sm text-slate-600">如果是 <code>end_turn</code> 且无工具调用，<code>break</code>。否则，将上面产生的所有 <code>tool_results</code> 压入 <code>State.messages</code>，<code>turnCount++</code>，进行下一次大满贯循环。</span>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-amber-50 border border-amber-200 rounded p-4">
+                    <h4 class="font-bold text-amber-800 mb-2">⚡ 故障自愈系统 (Fault Tolerance Math)</h4>
+                    <p class="text-sm text-amber-900">
+                        如果因为输出了太长代码报错 <code>Max Output Tokens</code> 怎么办？代码里会这样自愈：将上限翻倍，记录 `recoveryCount++`，并在下一轮的 <code>state.transition.reason</code> 中标记。如果遇到巨型 Repo 塞爆输入 `Prompt Too Long`？调用 <code>truncateHeadForPTLRetry()</code>，强行砍掉老对话的 20%，直到大模型能喘过气来。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Agent 编排：多重影分身 -->
+        <section class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+            <div class="bg-slate-800 text-white py-4 px-6">
+                <h2 class="text-2xl font-bold flex items-center"><span class="mr-3">🤖</span> 第三环：跨国集团的克隆人实验室 (Agent 极致编排)</h2>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="analogy-box p-5 rounded-lg mb-8">
+                    <h3 class="font-bold text-red-600 text-lg mb-2">💡 科幻比喻：三体人的兵营与智子分身</h3>
+                    <p class="text-slate-700">Claude Code 为什么聪明？因为它不是单打独斗的狂战士，而是一个包含总督察、指挥官和克隆工人的<strong>三体兵营</strong>。<br>第一种是<strong>正规雇佣军 (Standard Sub-Agent)</strong>，每个团队有专属手册和黑白名单。<br>第二种是<strong>智子分身 (Fork Subagent)</strong>，主 Agent 甚至不用下达冗长的文件，只需扯下一根头发吹一口气，分身瞬间携带主机体 100% 的记忆出现在远端平行宇宙中执行极速侦查，完事后只返回一行报告，然后原地自毁。<br>第三种是<strong>参谋本部 (Coordinator Mode)</strong>，主脑挂起，统率无数平行的打工人进行任务拆解汇报。</p>
+                </div>
+
+                <div class="code-path">src/tools/AgentTool/runAgent.ts</div>
+                <h3 class="text-xl font-bold text-slate-800 mb-4"><code>runAgent()</code> 长达 974 行的超规格生命周期</h3>
+                <p class="mb-4">在这个函数中，一个 Agent 的诞生需要经历难以置信的 12 道强硬手术：</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div class="bg-slate-50 p-4 border rounded">
+                        <div class="font-bold text-slate-800 border-b pb-2 mb-2">1. 定义降维打击与合并</div>
+                        <p class="text-xs text-slate-600">从 <code>Built-in -> Plugin -> User -> Project -> Flag</code> 按层级合并 Agent 设定。后加载的覆盖前面的同名设定。</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 border rounded">
+                        <div class="font-bold text-slate-800 border-b pb-2 mb-2">2. 全新灵魂 (AbortController)</div>
+                        <p class="text-xs text-slate-600">如果是同步任务，和父大模型牵在一起；如果是异步任务，赋予它独立的 <code>AbortController</code> 生死符，死活自负，不要拉着母体陪葬。</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 border rounded">
+                        <div class="font-bold text-slate-800 border-b pb-2 mb-2">3. 记忆与权限防火墙 (Context & Permissions)</div>
+                        <p class="text-xs text-slate-600">强制重置 ToolUseContext。强行介入并覆盖 <code>appState.toolPermissionContext.mode</code>，如果子 Agent 配置为 <code>bubble</code>，所有危险权限将冒泡给母体。对 <code>tools</code> 列表执行白名单/黑名单剃刀，确保它拿不到核按钮。</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 border rounded">
+                        <div class="font-bold text-slate-800 border-b pb-2 mb-2">4. 构建心智壳 (Mcp Servers & Hooks)</div>
+                        <p class="text-xs text-slate-600">为子 Agent 插入独占的 MCP Servers，插入子 Agent 特有的前置勾子 (Frontmatter Hooks)、解析 Skills，组成最终的心灵矩阵（Context）。</p>
+                    </div>
+                </div>
+
+                <div class="code-path">src/tools/AgentTool/forkSubagent.ts</div>
+                <h3 class="text-xl font-bold text-slate-800 mb-4 mt-8">究极黑科技揭秘：Fork 机制的 Cache 欺骗学</h3>
+                <p class="mb-4">大模型的 Prompt Cache（提示词缓存）是按字节匹配的。如果你让两个 Agent 各自构建记忆，上下文差一个标点符号，Cache 都会彻底作废，导致天价延迟与开销。看 <code>forkSubagent.ts</code> 的暴力操作：</p>
+                <div class="bg-slate-900 text-green-400 p-4 rounded text-sm font-mono overflow-auto mb-4">
+// 为了骗过 Anthropic 缓存器：<br>
+// 1. 克隆助理的所有 thinking 和 tool_use 绝对原样保留。<br>
+// 2. 为所有的 tool 塞入统一的、连标点符号都不差的瞎编的结果：<br>
+const FORK_PLACEHOLDER_RESULT = 'Fork started — processing in background'<br>
+// 3. 将任务（差异化的地方）挂载在最后一个 XML Tag 下面。
+                </div>
+                <p class="mb-4">分身诞生后，体内被强行烙印下 10 条死令：<strong>“你是一个 Fork 进程！你的 System Prompt 里写了要 Fork 分支，那是写给你母体的，你不要当真！不许再 Fork，不许客套，查出结果立刻回报然后消失！”</strong></p>
+
+                <div class="code-path">src/coordinator/coordinatorMode.ts</div>
+                <h3 class="text-xl font-bold text-slate-800 mb-4 mt-8">神域级通信：基于 XML 的 Task-Notification</h3>
+                <p class="mb-4">在 Coordinator 模式下，无数在后台疯狂运转的 Worker 是如何将情报反馈给在中心喝茶的母体？答案是 <code>&lt;task-notification&gt;</code>。当 Worker 进程被截获将要被销毁（<code>SubagentStop</code> 生命周期事件）时，大军统帅会将它的遗言强制按 XML 树的方式打包：</p>
+                <pre><code>&lt;task-notification agent-id="worker-7" status="success"&gt;
+  &lt;directive&gt;分析数据库锁&lt;/directive&gt;
+  &lt;report&gt;锁表源于行锁升级。已经通过文件修改提交了优化。&lt;/report&gt;
+&lt;/task-notification&gt;</code></pre>
+                <p>这份通知犹如飞鸽传书，直接塞入母体的 `ToolResult`，让母体醒来继续调度。</p>
+            </div>
+        </section>
+
+        <!-- 4. 工具调度台 -->
+        <section class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+            <div class="bg-slate-800 text-white py-4 px-6">
+                <h2 class="text-2xl font-bold flex items-center"><span class="mr-3">⚙️</span> 第四环：极速米其林厨房 (Tool 执行并发调度)</h2>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="analogy-box p-5 rounded-lg mb-8">
+                    <h3 class="font-bold text-red-600 text-lg mb-2">💡 科幻比喻：赛博格自动加工流水线</h3>
+                    <p class="text-slate-700">普通的 LLM 客户端是在点外卖——下单一长串操作，等大模型思考完毕吐出所有文字，然后一盘一盘吃。Claude 的 <code>StreamingToolExecutor</code> 是真正的星际流水线：前脚大模型的文字流才传回来一个 JSON 开头，后脚流水线的机械臂（并发线程池）就已经开始切菜、下锅执行。等大模型闭嘴的那一刻，多线程并发的探测和文件读取可能已经干完一半了。</p>
+                </div>
+
+                <div class="code-path">src/services/tools/StreamingToolExecutor.ts</div>
+                <h3 class="text-xl font-bold text-slate-800 mb-4"><code>addTool()</code> 的冷酷并发控制逻辑</h3>
+                <p class="mb-4">并发虽爽，但一旦乱套（比如有人在读文件，有人同时瞎改文件），这宇宙飞船就得炸。代码极其冷血：</p>
+                <ul class="list-disc list-inside text-slate-700 space-y-2 mb-6">
+                    <li>每个实现 <code>Tool</code> 接口的工具必须声明自己是否是 <code>isConcurrencySafe</code> 的（全局搜索、读文件是 safe；跑 Bash，写文件是 unsafe）。</li>
+                    <li>当收到一个新的 <code>tool_use</code> 请求时，执行器判定：<strong>如果这辆过山车上现在没工具，或者当前所有在跑的工具不仅全都是 Safer，并且你也是 Safer，那你就插队一起跑</strong>。只要不满足这个公式，你就给我乖乖到队列里阻塞 <code>await</code> 等待。</li>
+                    <li><strong>连坐机制：</strong> 多个 Safe Bash 脚本一起并发运行。突然，老三的脚本报错退出并删库了！<code>StreamingToolExecutor</code> 立刻调用 <code>siblingAbortController.abort('sibling_error')</code> 这个恐怖的方法，把其他并发运行的老大老二的进程像割草一样当场强行切断注销，防止连锁反应！</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 5. 四维垃圾回收 -->
+        <section class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+            <div class="bg-slate-800 text-white py-4 px-6">
+                <h2 class="text-2xl font-bold flex items-center"><span class="mr-3">🧽</span> 第五环：时间吞噬者！四层记忆降维打击 (Context Compaction)</h2>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="analogy-box p-5 rounded-lg mb-8">
+                    <h3 class="font-bold text-red-600 text-lg mb-2">💡 科幻比喻：降维打击的碎纸机库房</h3>
+                    <p class="text-slate-700">在一个长达数千字回合的高级黑客盘问战中，200K Tokens 早就被各种满天飞的代码、LS、Cat 的垃圾文件信息淹没。如果不想智商骤降报错倒地，就必须像《三体》里的二向箔一样，对自己的过往的无用记忆进行从微观到宏观的四次元降维压缩。</p>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-800 mb-4">层级 1：量子级擦除术 (Micro-Compact) <span class="text-sm font-normal text-slate-500">src/services/compact/microCompact.ts</span></h3>
+                <p class="mb-4">微观压缩针对的是诸如 `ls`, `grep`, `fileRead` 等短期的读操作废料。</p>
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-slate-50 p-4 border rounded">
+                        <strong class="text-indigo-600">🕰️ Time-Based 抹除：</strong><br>
+                        判断当前大模型是否已经打了一个大盹（几分钟没说话服务器缓存过期）。如果是，那就没必要维持那破旧的内容了。代码里暴烈地把消息数组中大量的 `tool_result` 文本强制替换为无情的 8 个英文字母短语：<code>[Old tool result content cleared]</code>，一次性砍掉几万无用 Token！
+                    </div>
+                    <div class="bg-slate-50 p-4 border rounded">
+                        <strong class="text-emerald-600">🪄 Cached MC (GrowthBook 配置流)：</strong><br>
+                        当服务器缓存没过期时，我们绝不能去动文本！我们给大模型发指令的时候，通过 <code>pendingCacheEdits</code> 的 API payload 特权数据结构，让远端 API 层直接精准地将旧缓存节点擦除，而在本地看，文本似乎没动。这是降维魔法的最高形态。
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-800 mb-4">层级 2：黑洞坍缩重组 (Auto-Compact) <span class="text-sm font-normal text-slate-500">src/services/compact/autoCompact.ts</span></h3>
+                <p class="mb-4">当阈值 <code>tokenCount >= effectiveContextWindow - 13K Buffer</code> 逼近宇宙红线时，系统停掉正在做的事，抛出一个黑洞 <code>compactConversation()</code>：</p>
+                <ol class="list-decimal list-inside text-slate-700 space-y-2 mb-6">
+                    <li>调用一个特别极简精练的 prompt 去请求 API 跑一遍压缩剧情纲要。</li>
+                    <li>如果是 CCD 的图片发太多把摘要请求自己憋爆了（Prompt Too Long），则启动绝地求生逻辑 <code>truncateHeadForPTLRetry()</code>——按照 API 轮次，每次直接切下 20% 最老的脑叶废除抛弃，坚决维持引擎运转。</li>
+                    <li>重组记忆：只保留最核心的几个 <code>SystemMessage</code>，最近涉及到的 5 个核心文件的完整内联。丢进大火炉！这就是所谓的：抛弃一切繁文缛节重装上阵。</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- 6. 安保矩阵 -->
+        <section class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+            <div class="bg-slate-800 text-white py-4 px-6">
+                <h2 class="text-2xl font-bold flex items-center"><span class="mr-3">🛡️</span> 第六环：神罗安保公司的红蓝防线 (Permissions & Hooks)</h2>
+            </div>
+            <div class="p-6 md:p-8">
+                <div class="analogy-box p-5 rounded-lg mb-8">
+                    <h3 class="font-bold text-red-600 text-lg mb-2">💡 科幻比喻：全覆式机甲与十道自动机枪防线</h3>
+                    <p class="text-slate-700">任何一个不受管控的 Agent 都是超级定时炸弹：它可能因为理解错误就把你根目录 <code>rm -rf</code> 了。防线的设计必须硬核且无处不在。</p>
+                </div>
+
+                <div class="code-path">src/services/tools/toolExecution.ts</div>
+                <h3 class="text-xl font-bold text-slate-800 mb-4">权力的迷宫：决战 <code>resolveHookPermissionDecision</code></h3>
+                <p class="mb-4">执行一个工具前的过堂审计逻辑，精妙得堪比法庭：</p>
+                <div class="bg-slate-900 p-4 rounded text-green-400 font-mono text-xs overflow-auto mb-6">
+1. Schema 验证：你的门票合规吗 (Zod safeParse)？<br>
+2. 业务层面拦截：比如不准改内置不可改的文件 (tool.validateInput)。<br>
+3. 【PreToolUse Hook 注入干预】：挂载勾子，比如安全策略平台可以动态把它的权限标记为 allow、deny 或者强制 ask 用户。<br>
+4. 如果 Hook 判 Allow，但由于其属性是高危，进入 `checkRuleBasedPermissions` 常规赛：<br>
+&nbsp;&nbsp;&nbsp;&nbsp;A. 去查 `AlwaysAllowRules`，这是由 `--allowedTools` 参数或者 Session 运行时刻中用户“永远通过这个工具”指定的金牌令箭。<br>
+&nbsp;&nbsp;&nbsp;&nbsp;B. 如果上面没有列举，并且你处于 `default` 普通模式：必须上 UI 给用户抛出权限提示 `ask`。<br>
+5. 这套机制的重构甚至做到了防逃逸：即使用户在 Hook 阶段被特权放行，只要你不属于低危行为，最后仍然逃不过规则审计。
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-800 mb-4 mt-8">公路卡点：Hooks 与生命周期幽灵事件</h3>
+                <p class="text-slate-700 mb-2">在这条 Agentic 跑道上，沿途有几个幽灵守护神（Stop Hooks）通过 <code>handleStopHooks</code> 守望：</p>
+                <ul class="list-disc list-inside text-slate-700 space-y-2">
+                    <li><strong class="text-indigo-600">Prompt Suggestion：</strong>大模型刚说完，立马偷瞄一下预测三个下一步建议放在左下角。</li>
+                    <li><strong class="text-emerald-600">Extract Memories：</strong>大模型休息时，开启分后台线程偷偷阅读今天都发生了什么，写回你个人的习惯数据库！</li>
+                    <li><strong class="text-rose-600">TeammateIdle & AutoDream：</strong>队友闲下来的时候，该去收尾他们的任务，甚至自己去寻找新的灵感了。</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center py-10 mt-10 border-t border-slate-300">
+            <h2 class="text-3xl font-extrabold text-slate-800 mb-4">🚀 跃迁完毕</h2>
+            <p class="text-slate-600 max-w-2xl mx-auto">
+                这就是横跨数十个核心文件，通过最精巧状态机驱动着 Agent 分身并行作业的工程结晶。<br>
+                了解完这座巨型工厂底层的咬合齿轮，当你的屏幕上划过那一行行终端日志时，你会看到一个截然不同的流淌着数学与架构之美的代码银河。
+            </p>
+        </footer>
+
+    </main>
+</body>
+</html>
